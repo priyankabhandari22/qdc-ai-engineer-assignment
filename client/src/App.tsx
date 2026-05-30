@@ -16,6 +16,9 @@ export interface Order {
 
 export const App: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [selectedStatus, setSelectedStatus] = useState<
+    'all' | 'received' | 'in_cleaning' | 'ready' | 'delivered'
+  >('all');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +49,23 @@ export const App: React.FC = () => {
       <p>Simple view of active orders and garments.</p>
       {loading && <p>Loading orders...</p>}
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-      {!loading && !error && <OrdersList orders={orders} />}
+      <div style={{ margin: '0.5rem 0' }}>
+        <label style={{ marginRight: 8 }}>Filter garments:</label>
+        <select
+          value={selectedStatus}
+          onChange={(e) => setSelectedStatus(e.target.value as any)}
+        >
+          <option value="all">all</option>
+          <option value="received">received</option>
+          <option value="in_cleaning">in_cleaning</option>
+          <option value="ready">ready</option>
+          <option value="delivered">delivered</option>
+        </select>
+      </div>
+
+      {!loading && !error && (
+        <OrdersList orders={orders} selectedStatus={selectedStatus} />
+      )}
     </div>
   );
 };

@@ -1,8 +1,11 @@
 import React from 'react';
 import type { Order } from './App';
 
+type SelectedStatus = 'all' | 'received' | 'in_cleaning' | 'ready' | 'delivered';
+
 interface Props {
   orders: Order[];
+  selectedStatus: SelectedStatus;
 }
 
 const statusLabel: Record<string, string> = {
@@ -12,14 +15,28 @@ const statusLabel: Record<string, string> = {
   delivered: 'Delivered',
 };
 
-export const OrdersList: React.FC<Props> = ({ orders }) => {
+export const OrdersList: React.FC<Props> = ({ orders, selectedStatus }) => {
   if (orders.length === 0) {
     return <p>No active orders.</p>;
   }
 
+  // Filter garments per order according to selectedStatus
+  const ordersWithFilteredGarments = orders
+    .map((order) => ({
+      ...order,
+      garments: selectedStatus === 'all' ? order.garments : order.garments.filter((g) => g.status === selectedStatus),
+    }))
+    .filter((o) => o.garments.length > 0);
+
+  const totalMatched = ordersWithFilteredGarments.reduce((sum, o) => sum + o.garments.length, 0);
+
+  if (totalMatched === 0) {
+    return <p>No garments match the selected status.</p>;
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {orders.map((order) => (
+      {ordersWithFilteredGarments.map((order) => (
         <div
           key={order.id}
           style={{
